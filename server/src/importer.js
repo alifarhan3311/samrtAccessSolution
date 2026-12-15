@@ -208,10 +208,22 @@ function toOfficialSet(fields, includeEmpty = false) {
   return set;
 }
 
-async function importWorkbook(buffer, fileName, userId, io) {
+// Reads the first sheet of an XLS/XLSX workbook, or a CSV file, into rows.
+// CSV cells are kept as the text in the file (raw), so Terminal IDs keep
+// leading zeros and timestamps keep their original format.
+function readRows(buffer, fileName = '') {
+  if (/\.csv$/i.test(fileName)) {
+    const text = Buffer.from(buffer).toString('utf8').replace(/^\uFEFF/, '');
+    const book = XLSX.read(text, { type: 'string', raw: true });
+    return XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]], { header: 1, defval: '', raw: true });
+  }
   const book  = XLSX.read(buffer, { type: 'buffer', cellDates: true });
   const sheet = book.Sheets[book.SheetNames[0]];
-  const rows  = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+  return XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+}
+
+async function importWorkbook(buffer, fileName, userId, io) {
+  const rows  = readRows(buffer, fileName);
 
   const hi = findHeader(rows);
   if (hi < 0) throw new Error('Could not locate a Terminal ID header row in this file.');
@@ -440,4 +452,4 @@ async function importWorkbook(buffer, fileName, userId, io) {
   return { runId: run.id, ...totals };
 }
 
-module.exports = { importWorkbook, findHeader, extractCanadaStatus, extractTerminalManagement, toOfficialSet };
+module.exports = { importWorkbook, readRows, findHeader, extractCanadaStatus, extractTerminalManagement, toOfficialSet };

@@ -50,8 +50,8 @@ export default function OfficialImport() {
     const valid = [];
     const errs = [];
     for (const f of newFiles) {
-      if (!/\.(xls|xlsx)$/i.test(f.name)) {
-        errs.push(`"${f.name}" is not a valid XLS/XLSX workbook.`);
+      if (!/\.(xls|xlsx|csv)$/i.test(f.name)) {
+        errs.push(`"${f.name}" is not a valid XLS, XLSX or CSV file.`);
         continue;
       }
       if (f.size > 10 * 1024 * 1024) {
@@ -152,11 +152,11 @@ export default function OfficialImport() {
             <span style={{ fontSize: '10px', fontWeight: 800, padding: '3px 8px', borderRadius: '4px', background: '#dce8ca', color: '#163b34', letterSpacing: '0.8px', textTransform: 'uppercase' }}>
               BATCH IMPORT
             </span>
-            <h2 style={{ font: '700 20px Manrope', margin: '6px 0 2px', color: '#163b34' }}>Terminal Data Workbooks</h2>
+            <h2 style={{ font: '700 20px Manrope', margin: '6px 0 2px', color: '#163b34' }}>Terminal Data Files</h2>
             <p style={{ margin: 0, fontSize: '13px', color: '#6f7b73' }}>Upload both Status and Management files together to sync everything at once.</p>
           </div>
           <small style={{ background: '#f4f7f2', border: '1px solid #e2e8e3', padding: '5px 10px', borderRadius: '6px', fontSize: '11px', fontWeight: 700, color: '#2d574e' }}>
-            📄 Expected Files: .xls or .xlsx
+            📄 Expected Files: .xls, .xlsx or .csv
           </small>
         </div>
 
@@ -172,7 +172,7 @@ export default function OfficialImport() {
             if (!loading) inputRef.current?.click();
           }}
         >
-          <input ref={inputRef} hidden type="file" accept=".xls,.xlsx" multiple onChange={e => choose(e.target.files)} />
+          <input ref={inputRef} hidden type="file" accept=".xls,.xlsx,.csv,text/csv" multiple onChange={e => choose(e.target.files)} />
           {files.length > 0 ? (
             <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {files.map((file, i) => {
@@ -186,7 +186,7 @@ export default function OfficialImport() {
                   <div key={i} style={{ background: '#fff', borderRadius: '10px', border: '1px solid #e5e5e5', padding: '12px 16px', boxShadow: '0 1px 4px rgba(0,0,0,0.04)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: loading ? '10px' : '0' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <div className="file-badge" style={{ margin: 0, flexShrink: 0 }}>XLS</div>
+                        <div className="file-badge" style={{ margin: 0, flexShrink: 0 }}>{/\.csv$/i.test(file.name) ? 'CSV' : 'XLS'}</div>
                         <div style={{ textAlign: 'left' }}>
                           <b style={{ display: 'block', fontSize: '13px', color: '#111', wordBreak: 'break-all' }}>{file.name}</b>
                           <small style={{ color: '#888' }}>{formatBytes(file.size)}</small>
@@ -232,9 +232,9 @@ export default function OfficialImport() {
           ) : (
             <>
               <div className="upload-cloud" style={{ width: '48px', height: '48px', fontSize: '22px', marginBottom: '8px' }}>↑</div>
-              <h3 style={{ fontSize: '16px' }}>{dragging ? 'Drop files here' : 'Drag & drop Excel files here'}</h3>
+              <h3 style={{ fontSize: '16px' }}>{dragging ? 'Drop files here' : 'Drag & drop Excel or CSV files here'}</h3>
               <p style={{ fontSize: '12px' }}>or <button type="button" style={{ background: 'none', border: 'none', color: '#2a5aaa', cursor: 'pointer', textDecoration: 'underline' }}>browse from computer</button></p>
-              <small>XLS or XLSX · multiple allowed</small>
+              <small>XLS, XLSX or CSV · multiple allowed</small>
             </>
           )}
         </div>
